@@ -1,7 +1,7 @@
-import { AnyZodObject } from 'zod';
+import { ZodTypeAny } from 'zod';
 
 export interface RequestValidationSchema {
-  body?: AnyZodObject;
-  query?: AnyZodObject;
-  params?: AnyZodObject;
+  body?: ZodTypeAny;
+  query?: ZodTypeAny;
+  params?: ZodTypeAny;
 }

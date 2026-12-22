@@ -7,8 +7,13 @@ import {
   helmetMiddleware,
   mongoSanitizeMiddleware,
 } from './middlewares/security';
-import { healthRouter } from './routes/health.routes';
 import { apiRouter } from './routes';
+import { analyticsRouter } from './routes/analytics.routes';
+import { docsRouter } from './routes/docs.routes';
+import { healthRouter } from './routes/health.routes';
+import { optimizeRouter } from './routes/optimize.routes';
+import { routeRouter } from './routes/route.routes';
+import { trafficRouter } from './routes/traffic.routes';
 
 export const createApp = (): Express => {
   const app = express();
@@ -23,10 +28,17 @@ export const createApp = (): Express => {
   app.use(mongoSanitizeMiddleware);
   app.use(httpLogger);
 
-  // Spec endpoint alias: GET /health
+  // Health & OpenAPI documentation
   app.use('/health', healthRouter);
+  app.use('/docs', docsRouter);
 
-  // Rate-limited versioned API
+  // Spec endpoint aliases mounted at root (matching assignment table)
+  app.use('/routes', apiRateLimiter, routeRouter);
+  app.use('/optimize', apiRateLimiter, optimizeRouter);
+  app.use('/traffic', apiRateLimiter, trafficRouter);
+  app.use('/analytics', apiRateLimiter, analyticsRouter);
+
+  // Full versioned API
   app.use('/api/v1', apiRateLimiter, apiRouter);
 
   // 404 & global error handling
