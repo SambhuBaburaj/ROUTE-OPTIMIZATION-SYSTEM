@@ -1,3 +1,16 @@
+export {
+  BuildGraphOptions,
+  CycleDetectionOptions,
+  CycleDetectionResult,
+  GraphEdge,
+  GraphRouteInput,
+  KShortestPathsResult,
+  PriorityQueue,
+  RouteGraph,
+  ShortestPathOptions,
+  ShortestPathResult,
+  TopRouteItem,
+} from './algorithm.interface';
 export { ApiResponseBody } from './api.interface';
 export { CacheClient, CacheEntry } from './cache.interface';
 export { AppErrorShape } from './error.interface';
