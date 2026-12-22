@@ -2,7 +2,7 @@ import { ErrorRequestHandler, RequestHandler } from 'express';
 import { ZodError } from 'zod';
 import { isProduction } from '../config/env';
 import { logger } from '../config/logger';
-import { AppError } from '../utils/AppError';
+import { AppError, isAppError } from '../utils/AppError';
 
 interface MongooseErrorLike extends Error {
   code?: number;
@@ -22,7 +22,7 @@ export const errorHandler: ErrorRequestHandler = (err: unknown, req, res, _next)
   let message = 'Internal server error';
   let details: unknown;
 
-  if (err instanceof AppError) {
+  if (isAppError(err)) {
     statusCode = err.statusCode;
     code = err.code;
     message = err.message;
