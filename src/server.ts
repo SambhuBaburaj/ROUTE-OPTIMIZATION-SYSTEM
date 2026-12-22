@@ -3,10 +3,13 @@ import { createApp } from './app';
 import { connectDatabase, disconnectDatabase } from './config/database';
 import { env } from './config/env';
 import { logger } from './config/logger';
+import { SocketServerHandle } from './interfaces';
+import { recalculationQueue, registerRecalculationWorker } from './queues';
+import { initializeSocketServer } from './sockets';
 
 const app = createApp();
 const server = http.createServer(app);
-
+let socketHandle: SocketServerHandle | null = null;
 let isShuttingDown = false;
 
 const shutdown = async (signal: string): Promise<void> => {
@@ -23,10 +26,14 @@ const shutdown = async (signal: string): Promise<void> => {
     }
 
     try {
+      await recalculationQueue.drain();
+      if (socketHandle) {
+        await socketHandle.close();
+      }
       await disconnectDatabase();
       process.exit(closeError ? 1 : 0);
-    } catch (dbError) {
-      logger.error({ err: dbError }, 'Error while disconnecting MongoDB');
+    } catch (cleanupError) {
+      logger.error({ err: cleanupError }, 'Error during graceful shutdown');
       process.exit(1);
     }
   });
@@ -42,12 +49,17 @@ const bootstrap = async (): Promise<void> => {
   try {
     await connectDatabase();
 
+    socketHandle = initializeSocketServer(server);
+    registerRecalculationWorker();
+
     server.listen(env.PORT, () => {
       logger.info(
         {
           port: env.PORT,
           env: env.NODE_ENV,
           redisEnabled: env.REDIS_ENABLED,
+          realtime: 'socket.io',
+          queue: 'in-process',
         },
         `Logistics Route Optimization API listening on http://localhost:${env.PORT}`,
       );
